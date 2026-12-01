@@ -117,6 +117,23 @@ class TestParseEntries(unittest.TestCase):
         items = export.parse_entries()
         self.assertTrue(any(n.startswith("evidence:") for n in items[0]["notes"]))
 
+    def test_render_entry_keeps_inference_provenance(self):
+        evidence = '"两次都选了方案 A"'
+        files = {"preferences/choice.md": doc("方案偏好", entry(
+            "choice-001",
+            body="可能偏好方案 A。\n> 可推翻条件: 用户明确表示更喜欢方案 B。",
+            evidence=evidence,
+            extra="[source: inference] [source_type: 合成分析] [confidence: low]",
+        ))}
+        lib = Lib(files)
+        self.addCleanup(lib.cleanup)
+        lib.bind(export)
+        rendered = export.render_entry(export.parse_entries()[0])
+        self.assertIn("[source: inference]", rendered)
+        self.assertIn("[source_type: 合成分析]", rendered)
+        self.assertIn("[confidence: low]", rendered)
+        self.assertIn(f"> evidence: {evidence}", rendered)
+
 
 if __name__ == "__main__":
     unittest.main()

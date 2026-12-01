@@ -226,6 +226,13 @@ def render_entry(e: dict) -> str:
     f = e["fields"]
     meta = f"`{e['id']}` · {f.get('valid_from', '?')} ~ {f.get('valid_until', '至今')}"
     lines = [f"### {meta}", ""]
+    provenance = " ".join(
+        f"[{key}: {f[key]}]"
+        for key in ("source", "source_type", "confidence")
+        if f.get(key)
+    )
+    if provenance:
+        lines.extend([provenance, ""])
     # 正文里已是 "- " 开头的行是子列表，缩进而不是再套一层短横线
     lines += [f"  {b}" if b.startswith("- ") else f"- {b}" for b in e["body"]]
     # §3.4：派生值不落库，导出时动态算
@@ -273,7 +280,8 @@ def main() -> None:
     out.append("")
     out.append("这份文件描述一个人，不是描述一个数据库。用法：")
     out.append("")
-    out.append("1. **能查到 → 用**。第 1、4、5、10 层的事实可直接引用，不要重新推断。")
+    out.append("1. **能查到 → 核对来源再用**。第 1、4、5、10 层中有证据支持的事实可直接引用。"
+               "标有 `[source: inference]` 的内容属于待验证推论，使用前核对证据及可推翻条件。")
     out.append("2. **查不到 → 问，不要填**。第 9 层列的都是空白，任何你在本文件中找不到的细节，都不许用常理补全。")
     out.append("3. **第 2、3 层为空时，禁止替他做任何有代价的决定**（花钱、承诺、对外发言、占用时间）。")
     out.append("4. 时间一律写绝对时间（ISO 8601，+08:00），不写「最近」「前不久」。")
