@@ -86,11 +86,21 @@ python3 scripts/query.py --as-of 2023-06    # 2023 年 6 月我是什么状态
 python3 scripts/export.py                   # 生成 AI 化档案
 ```
 
+### 联网补查公开证据（可选）
+
+先用 `query.py` 查本地事实，明确判断还缺哪条公开信息。安装并登录 [Tavily CLI](https://github.com/tavily-ai/tavily-cli) 后，把公开关键词单独传给检索脚本。政策类查询可以用 `--domain` 限定到发布机构的域名，并在关键词中带上适用地区和年份。
+
+```bash
+python3 scripts/web_search.py "Python zoneinfo documentation" --domain docs.python.org --limit 3
+```
+
+输出包含候选来源的标题、URL、摘录和本次检索时间。只将公开关键词传给联网命令，私人事实和原始问题留在本地查询。引用前打开原文，核对发布时间、生效范围和适用对象，再与本地条目对照。缺失或过期的前提继续标为待核验。
+
 ---
 
 ## 运行环境
 
-**零第三方依赖，纯标准库。** 不需要 `pip install`，不需要 GPU，不需要网络。
+**零第三方 Python 依赖，纯标准库。** 本地写入、检索和导出可离线使用。
 
 | 项 | 要求 | 说明 |
 |---|---|---|
@@ -100,7 +110,7 @@ python3 scripts/export.py                   # 生成 AI 化档案
 | 文件编码 | **UTF-8** | 所有 `read_text` / `write_text` 都显式带 `encoding="utf-8"`，不依赖系统 locale |
 | 文件名 | 支持中文目录名 | 如 `memory/people/<本人>/`。排序用 Unicode 码点，与 locale 无关，结果可复现 |
 | 内存 / 磁盘 | 可忽略 | 千条级语料，索引全部常驻内存 < 10 MB |
-| 网络 | **不需要** | 无模型下载、无 embedding 服务、无外部 API |
+| 网络 | 本地命令离线 | 可选的公开检索需要网络和已认证的 Tavily CLI |
 
 性能实测（**198 条条目 / 210 文件 / 622 条归一表**，2026-11-02 在本机测得）：
 

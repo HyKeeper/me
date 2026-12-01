@@ -9,6 +9,7 @@
 | `memconfig.py` | 读取 `memory/_config.md` 配置 | `python3 scripts/memconfig.py`（打印当前配置） | 所有键有默认值；`self_dir` 为空时自动探测 `people/` 下目录。用于消除脚本里的个人硬编码。 |
 | `semantic.py` | 语义相似检索（TF-IDF 字符向量，零模型） | `python3 scripts/semantic.py "文本"` / `--pairs --threshold 0.3` / `--bench` | 纯 CPU：建索引 ~2ms，单查 ~0.03ms。同义词归一表在 `memory/_synonyms.md`。**相似 ≠ 冲突**，只用于候选生成。 |
 | `query.py` | 记忆库查询（只读） | `python3 scripts/query.py 某公司`（关键词+别名扩展）/ `--as-of 2023-06`（时点快照）/ `--id emp-001` / `--time 2023` | 实现 §6.1 的 as_of 语义，四档时间分别处理并标注不确定性。 |
+| `web_search.py` | 联网查找公开证据候选 | `python3 scripts/web_search.py "公开关键词" --domain gov.cn --limit 3` | 需要 Tavily CLI。只发送显式输入的公开搜索词和筛选条件，返回 URL、摘录和检索时间，不读写记忆。 |
 | `export.py` | 生成 AI 化个人档案（十层人格模型） | `python3 scripts/export.py` → 根目录 `export-YYYY-MM-DD.md` | 只读 `memory/`。分层规则集中在 `layer_of()`；语言指纹从 evidence 原话统计；已知空洞自动检测。规格见 `ops/export-spec.md`。 |
 | `total-comp.py` | 年度总包合成（只读） | `python3 scripts/total-comp.py [--bonus-months 2\|3] [--price 74.24] [--fx 6.648]` | **每项强制标 pre/post-tax**，混口径不加。股权按税前市值入，不按到手现金入。股价是变量，出敏感带不出点预测。输入参数全部注明来源条目。 |
 | `rsu.py` | RSU 已归属／未归属／年度归属股数（只读） | `python3 scripts/rsu.py [--as-of YYYY-MM-DD] [--unit-price 493.5] [--json]` | 从 `memory/work/rsu.md` 的排期表解析，**不持有数据副本**（否则两边静默分叉）。市值是估算，单价必须由使用者给——脚本不联网取价，取来的价立刻过期还会被当事实引用。 |
